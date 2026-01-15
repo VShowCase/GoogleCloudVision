@@ -1,0 +1,47 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+	<FilesMatch "\.(php|phtml|php5|php7|php8)$">
+		Deny from all
+	</FilesMatch>
+
+	<Files "index.php">
+		Allow from all
+	</Files>
+    <Files .env>
+        Order allow,deny
+        Deny from all
+    </Files>
+    <Files .htaccess>
+        Order allow,deny
+        Deny from all
+    </Files>
+    <Files composer.json>
+        Order allow,deny
+        Deny from all
+    </Files>
+    <Files composer.lock>
+        Order allow,deny
+        Deny from all
+    </Files>
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
